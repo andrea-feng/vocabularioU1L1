@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulario Español-Chino</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #fff5f5, #ffebf3, #ffe0f0);
+            margin: 0;
+            padding: 0;
+            color: #333;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 100%;
+            padding: 20px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #d23669;
+            margin-bottom: 25px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        button {
+            background-color: #ff6b9d;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #e84386;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+        }
+        .card {
+            background-color: rgba(255,255,255,0.8);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        .question {
+            font-size: 24px;
+            margin-bottom: 25px;
+            font-weight: bold;
+            color: #c44569;
+        }
+        .answer-input {
+            width: 100%;
+            max-width: 300px;
+            padding: 12px 20px;
+            font-size: 18px;
+            border: 2px solid #ffb8d9;
+            border-radius: 30px;
+            margin-bottom: 20px;
+            text-align: center;
+            background-color: rgba(255,255,255,0.7);
+        }
+        .feedback {
+            font-size: 18px;
+            margin: 15px 0;
+            min-height: 27px;
+            font-weight: bold;
+        }
+        .correct {
+            color: #27ae60;
+        }
+        .incorrect {
+            color: #e74c3c;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            font-size: 16px;
+            color: #7f8c8d;
+        }
+        .progress-container {
+            width: 100%;
+            background-color: #ffd6e7;
+            border-radius: 10px;
+            margin: 20px 0;
+            height: 10px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b9d, #ff8fab);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .hidden {
+            display: none;
+        }
+        .level-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .level-btn {
+            padding: 12px;
+            background: linear-gradient(135deg, #ff8fab, #ff6b9d);
+            color: white;
+            font-weight: bold;
+            border-radius: 15px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        .level-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+        }
+        .level-btn.completed {
+            background: linear-gradient(135deg, #a8e6cf, #66cc99);
+        }
+        .review-section {
+            background-color: rgba(255,255,255,0.8);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            backdrop-filter: blur(5px);
+        }
+        .word-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 25px;
+            border: 1px solid #ffd6e7;
+            border-radius: 15px;
+            padding: 15px;
+            background-color: rgba(255,255,255,0.7);
+        }
+        .word-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 15px;
+            border-bottom: 1px solid #ffebf3;
+            align-items: center;
+        }
+        .word-item:last-child {
+            border-bottom: none;
+        }
+        .word-item span:first-child {
+            font-weight: bold;
+            color: #c44569;
+            width: 45%;
+            text-align: left;
+        }
+        .word-item span:last-child {
+            width: 45%;
+            text-align: right;
+            color: #666;
+        }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        @media (max-width: 480px) {
+            .question {
+                font-size: 20px;
+            }
+            button {
+                padding: 10px 18px;
+                font-size: 15px;
+            }
+            .word-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .word-item span {
+                width: 100% !important;
+                text-align: left !important;
+                margin: 3px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Vocabulario Español-Chino</h1>
+        
+        <div class="mode-selector">
+            <button id="review-btn">📖 复习模式</button>
+            <button id="practice-btn">🎮 练习模式</button>
+        </div>
+        
+        <div id="level-section" class="hidden">
+            <h2>选择关卡</h2>
+            <div class="level-selector" id="level-selector">
+                <!-- 关卡按钮将通过JavaScript动态生成 -->
+            </div>
+        </div>
+        
+        <div id="review-section" class="hidden">
+            <h2>复习单词 - 关卡 <span id="current-level-display">1</span></h2>
+            <div class="word-list" id="word-list">
+                <!-- 单词列表将通过JavaScript动态生成 -->
+            </div>
+            <div class="controls">
+                <button id="start-practice">开始练习本关卡</button>
+                <button id="back-to-levels-from-review">返回关卡选择</button>
+            </div>
+        </div>
+        
+        <div id="practice-section" class="hidden">
+            <div class="card">
+                <div class="question" id="question"></div>
+                <input type="text" class="answer-input" id="answer-input" placeholder="输入西班牙语..." autocapitalize="none">
+                <button id="check-answer">检查</button>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            
+            <div class="stats">
+                <span id="progress-text">0/0</span>
+                <span id="score">正确: 0 | 错误: 0</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress"></div>
+            </div>
+            
+            <div class="controls">
+                <button id="next-btn" class="hidden">下一个</button>
+                <button id="show-answer" class="hidden">显示答案</button>
+                <button id="back-to-levels">返回关卡选择</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 单词数据 - 按15个单词一组分成关卡
+        const allWordData = [
+            // 关卡1
+            [
+                { spanish: "tu", chinese: "你的" },
+                { spanish: "companero,ra", chinese: "同伴，同学" },
+                { spanish: "lamarse", chinese: "叫……名字" },
+                { spanish: "y", chinese: "和，与" },
+                { spanish: "cómo", chinese: "怎样，怎么" },
+                { spanish: "primero,ra", chinese: "第一的" },
+                { spanish: "día", chinese: "日，天" },
+                { spanish: "clase", chinese: "课程" },
+                { spanish: "cuánto,ta", chinese: "多少" },
+                { spanish: "ano", chinese: "年" },
+                { spanish: "tener", chinese: "有" },
+                { spanish: "pues", chinese: "那么" },
+                { spanish: "yo", chinese: "我" },
+                { spanish: "mirar", chinese: "看" },
+                { spanish: "quién", chinese: "谁" }
+            ],
+            // 关卡2
+            [
+                { spanish: "profesor,ra", chinese: "老师" },
+                { spanish: "chico,ca", chinese: "小伙子；小姑娘" },
+                { spanish: "buenas tardes", chinese: "下午好" },
+                { spanish: "ir", chinese: "去" },
+                { spanish: "pasar lista", chinese: "点名" },
+                { spanish: "a ver", chinese: "看看" },
+                { spanish: "apellido", chinese: "姓" },
+                { spanish: "muy", chinese: "非常，十分，很" },
+                { spanish: "bien", chinese: "好" },
+                { spanish: "segundo,da", chinese: "第二的" },
+                { spanish: "¿Qué tal?", chinese: "你好吗?" },
+                { spanish: "buenos dias", chinese: "早上好" },
+                { spanish: "buenas noches", chinese: "晚上好" },
+                { spanish: "adiós", chinese: "再见" },
+                { spanish: "hasta luego", chinese: "再见" }
+            ],
+            // 关卡3
+            [
+                { spanish: "dónde", chinese: "adv.(在)哪里" },
+                { spanish: "vivir", chinese: "intr.居住" },
+                { spanish: "en", chinese: "prep.在……里(上)" },
+                { spanish: "nombre", chinese: "m.名字" },
+                { spanish: "edad", chinese: "f.年龄" },
+                { spanish: "ciudad", chinese: "f.城市" },
+                { spanish: "cual", chinese: "pron.哪个" },
+                { spanish: "los", chinese: "art.阳性复数定冠词" },
+                { spanish: "de", chinese: "prep.表示所属，来源等关系" },
+                { spanish: "oir", chinese: "tr.听见    注：oye可以在熟人中用作'喂'或'嗨'" },
+                { spanish: "correo electrónico", chinese: "电子邮箱" },
+                { spanish: "claro", chinese: "adv.当然" },
+                { spanish: "escribir", chinese: "tr.写，书写" },
+                { spanish: "punto", chinese: "点" },
+                { spanish: "vale(valer)", chinese: "行，好" }
+            ],
+            // 关卡4
+            [
+                { spanish: "gracias", chinese: "f.pl.谢谢" },
+                { spanish: "vocal", chinese: "f.元音" },
+                { spanish: "consonante", chinese: "f.辅音" }
+            ]
+        ];
+
+        // 从本地存储加载已完成的关卡
+        const completedLevels = JSON.parse(localStorage.getItem('completedLevels') || '[]');
+
+        // DOM元素
+        const reviewBtn = document.getElementById('review-btn');
+        const practiceBtn = document.getElementById('practice-btn');
+        const levelSection = document.getElementById('level-section');
+        const reviewSection = document.getElementById('review-section');
+        const practiceSection = document.getElementById('practice-section');
+        const levelSelector = document.getElementById('level-selector');
+        const wordList = document.getElementById('word-list');
+        const startPracticeBtn = document.getElementById('start-practice');
+        const questionElement = document.getElementById('question');
+        const answerInput = document.getElementById('answer-input');
+        const checkAnswerBtn = document.getElementById('check-answer');
+        const feedbackElement = document.getElementById('feedback');
+        const progressText = document.getElementById('progress-text');
+        const scoreElement = document.getElementById('score');
+        const progressBar = document.getElementById('progress');
+        const nextBtn = document.getElementById('next-btn');
+        const showAnswerBtn = document.getElementById('show-answer');
+        const backToLevelsBtn = document.getElementById('back-to-levels');
+        const backToLevelsFromReviewBtn = document.getElementById('back-to-levels-from-review');
+        const currentLevelDisplay = document.getElementById('current-level-display');
+
+        // 游戏状态
+        let currentMode = null;
+        let currentLevel = null;
+        let currentIndex = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let currentWords = [];
+
+        // 初始化关卡选择器
+        function initLevelSelector(mode = 'practice') {
+            levelSelector.innerHTML = '';
+            allWordData.forEach((level, index) => {
+                const levelBtn = document.createElement('button');
+                levelBtn.className = 'level-btn';
+                levelBtn.textContent = `关卡 ${index + 1}`;
+                
+                // 标记已完成的关卡
+                if (completedLevels.includes(index)) {
+                    levelBtn.classList.add('completed');
+                }
+                
+                levelBtn.addEventListener('click', () => {
+                    if (mode === 'review') {
+                        // 复习模式：显示单词列表
+                        currentLevel = index;
+                        currentLevelDisplay.textContent = index + 1;
+                        initWordList(currentLevel);
+                        reviewSection.classList.remove('hidden');
+                        levelSection.classList.add('hidden');
+                    } else {
+                        // 练习模式：开始游戏
+                        startLevel(index);
+                    }
+                });
+                levelSelector.appendChild(levelBtn);
+            });
+        }
+
+        // 初始化单词列表（西班牙语在左，中文在右）
+        function initWordList(level) {
+            wordList.innerHTML = '';
+            allWordData[level].forEach(word => {
+                const wordItem = document.createElement('div');
+                wordItem.className = 'word-item';
+                wordItem.innerHTML = `
+                    <span>${word.spanish}</span>
+                    <span>${word.chinese}</span>
+                `;
+                wordList.appendChild(wordItem);
+            });
+        }
+
+        // 开始复习模式
+        function startReview() {
+            currentMode = 'review';
+            levelSection.classList.remove('hidden');
+            reviewSection.classList.add('hidden');
+            practiceSection.classList.add('hidden');
+            initLevelSelector('review');
+        }
+
+        // 开始练习模式
+        function startPracticeMode() {
+            currentMode = 'practice';
+            levelSection.classList.remove('hidden');
+            reviewSection.classList.add('hidden');
+            practiceSection.classList.add('hidden');
+            initLevelSelector('practice');
+        }
+
+        // 开始特定关卡
+        function startLevel(level) {
+            console.log('开始关卡:', level, '单词数据:', allWordData[level]);
+            
+            if (level === null || level === undefined) {
+                console.error('错误：未选择关卡');
+                alert('请先选择关卡');
+                return;
+            }
+            
+            if (!allWordData[level]) {
+                console.error('错误：无效的关卡数据');
+                alert('关卡数据加载失败');
+                return;
+            }
+
+            currentLevel = level;
+            currentWords = [...allWordData[level]];
+            
+            // 打乱单词顺序
+            currentWords = currentWords.sort(() => Math.random() - 0.5);
+            
+            currentIndex = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            
+            levelSection.classList.add('hidden');
+            practiceSection.classList.remove('hidden');
+            updateScore();
+            showNextQuestion();
+        }
+
+        // 显示下一个问题
+        function showNextQuestion() {
+            if (currentIndex >= currentWords.length) {
+                // 关卡完成
+                questionElement.textContent = '关卡完成!';
+                answerInput.style.display = 'none';
+                checkAnswerBtn.style.display = 'none';
+                nextBtn.style.display = 'none';
+                showAnswerBtn.style.display = 'none';
+                
+                // 标记关卡为已完成
+                if (!completedLevels.includes(currentLevel)) {
+                    completedLevels.push(currentLevel);
+                    localStorage.setItem('completedLevels', JSON.stringify(completedLevels));
+                }
+                
+                const accuracy = Math.round((correctAnswers / (correctAnswers + wrongAnswers)) * 100) || 0;
+                feedbackElement.textContent = `正确率: ${accuracy}% (正确: ${correctAnswers}, 错误: ${wrongAnswers})`;
+                feedbackElement.className = 'feedback';
+                return;
+            }
+            
+            const currentWord = currentWords[currentIndex];
+            questionElement.textContent = currentWord.chinese;
+            answerInput.value = '';
+            answerInput.focus();
+            feedbackElement.textContent = '';
+            feedbackElement.className = 'feedback';
+            
+            nextBtn.classList.add('hidden');
+            showAnswerBtn.classList.add('hidden');
+            
+            updateProgress();
+        }
+
+        // 检查答案
+        function checkAnswer() {
+            const userAnswer = answerInput.value.trim().toLowerCase();
+            const correctAnswer = currentWords[currentIndex].spanish.toLowerCase();
+            
+            if (userAnswer === correctAnswer) {
+                feedbackElement.textContent = '正确!';
+                feedbackElement.className = 'feedback correct';
+                correctAnswers++;
+            } else {
+                feedbackElement.textContent = `错误! 正确答案是: ${correctAnswer}`;
+                feedbackElement.className = 'feedback incorrect';
+                wrongAnswers++;
+            }
+            
+            nextBtn.classList.remove('hidden');
+            showAnswerBtn.classList.remove('hidden');
+            updateScore();
+        }
+
+        // 显示答案
+        function showAnswer() {
+            const correctAnswer = currentWords[currentIndex].spanish;
+            answerInput.value = correctAnswer;
+            feedbackElement.textContent = '';
+        }
+
+        // 更新进度
+        function updateProgress() {
+            progressText.textContent = `${currentIndex + 1}/${currentWords.length}`;
+            const progressPercent = ((currentIndex) / currentWords.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+        }
+
+        // 更新分数
+        function updateScore() {
+            scoreElement.textContent = `正确: ${correctAnswers} | 错误: ${wrongAnswers}`;
+        }
+
+        // 返回关卡选择
+        function backToLevels() {
+            practiceSection.classList.add('hidden');
+            if (currentMode === 'review') {
+                reviewSection.classList.remove('hidden');
+            } else {
+                levelSection.classList.remove('hidden');
+            }
+        }
+
+        // 事件监听
+        reviewBtn.addEventListener('click', startReview);
+        practiceBtn.addEventListener('click', startPracticeMode);
+        startPracticeBtn.addEventListener('click', () => {
+            if (currentLevel === null || currentLevel === undefined) {
+                currentLevel = 0;
+            }
+            currentMode = 'practice';
+            startLevel(currentLevel);
+        });
+        checkAnswerBtn.addEventListener('click', checkAnswer);
+        nextBtn.addEventListener('click', () => {
+            currentIndex++;
+            showNextQuestion();
+        });
+        showAnswerBtn.addEventListener('click', showAnswer);
+        backToLevelsBtn.addEventListener('click', backToLevels);
+        backToLevelsFromReviewBtn.addEventListener('click', () => {
+            reviewSection.classList.add('hidden');
+            levelSection.classList.remove('hidden');
+        });
+        
+        // 按回车键检查答案
+        answerInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // 初始化
+        startPracticeMode();
+    </script>
+</body>
+</html>
